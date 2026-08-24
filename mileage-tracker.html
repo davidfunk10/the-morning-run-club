@@ -13,6 +13,7 @@
     <header>
       <h1>Mileage Tracker</h1>
       <p>Tracking the miles our club runs.</p>
+
       <nav>
         <a href="index.html">Home</a> |
         <a href="mission.html">Our Mission</a> |
@@ -28,9 +29,12 @@
     <main>
       <section class="mileage-hero">
         <h2>Club Mileage Dashboard</h2>
+
         <p>
-          This page tracks documented Morning Run Club mileage. Official Monday miles come from blog post data.
-          Total club miles combine official Monday miles with eligible public Strava running activities from connected club members.
+          This page tracks documented Morning Run Club mileage. Official Monday
+          miles come from blog post data. Total club miles combine official
+          Monday miles with eligible public Strava running activities from
+          connected club members.
         </p>
       </section>
 
@@ -58,28 +62,35 @@
 
       <section class="tracker-section">
         <h2>What Counts Here</h2>
+
         <p>
-          Official Monday miles come from documented Morning Run Club runs. For each run, the tracker
-          uses the distance and the number of runners who were there.
+          Official Monday miles come from documented Morning Run Club runs. For
+          each run, the tracker uses the distance and the number of runners who
+          were there.
         </p>
+
         <p class="tracker-formula">
           Official Monday Miles = Distance × Runners Present
         </p>
+
         <p class="tracker-note">
-          Some older runs were posted before we started tracking distance and runners, so this page only counts runs
-          that actually have that data.
+          Some older runs were posted before we started tracking distance and
+          runners, so this page only counts runs that actually have that data.
         </p>
+
         <p>
-          Total club miles combine official Monday miles with eligible Strava running activities from connected club members.
+          Total club miles combine official Monday miles with eligible Strava
+          running activities from connected club members.
         </p>
       </section>
 
       <section class="tracker-section">
         <h2>Connect Strava</h2>
+
         <p>
-          Runners can connect their Strava accounts so eligible runs can count toward
-          the club’s total club mileage. Official Monday miles and Strava member miles are tracked
-          separately, then combined into the total.
+          Runners can connect their Strava accounts so eligible runs can count
+          toward the club’s total club mileage. Official Monday miles and Strava
+          member miles are tracked separately, then combined into the total.
         </p>
 
         <a class="strava-button" href="/.netlify/functions/strava-auth">
@@ -87,29 +98,41 @@
         </a>
 
         <p class="tracker-note">
-          Connected runners’ public Strava running activities can be added to the Strava member mileage total during syncs.
+          Connected runners’ public Strava running activities can be added to
+          the Strava member mileage total during syncs.
         </p>
       </section>
 
       <section class="tracker-section">
         <h2>Strava Mileage Rules</h2>
+
         <p>
-          Strava member miles include eligible running activities from connected club members.
-          These miles are combined with official Monday miles to calculate total club miles.
+          Strava member miles include eligible running activities from
+          connected club members. These miles are combined with official Monday
+          miles to calculate total club miles.
         </p>
+
         <ul class="tracker-rules">
           <li>Only running activities count.</li>
           <li>Activities must be visible to Strava in order to sync.</li>
           <li>Runs are counted once and duplicates are ignored.</li>
-          <li>Official Monday miles and Strava member miles are tracked separately, then combined into total club miles.</li>
+          <li>
+            Official Monday miles and Strava member miles are tracked
+            separately, then combined into total club miles.
+          </li>
         </ul>
       </section>
 
       <section class="tracker-section">
         <h2>Recent Official Runs</h2>
+
         <div id="recentRuns" class="recent-runs">
           <p>Loading run data...</p>
         </div>
+
+        <a class="strava-button" href="blog.html">
+          View All Runs
+        </a>
       </section>
     </main>
 
@@ -124,7 +147,11 @@
 
           <span class="footer-divider">•</span>
 
-          <a href="https://www.instagram.com/the.morning.run.club/" target="_blank" rel="noopener noreferrer">
+          <a
+            href="https://www.instagram.com/the.morning.run.club/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             @the.morning.run.club
           </a>
         </div>
@@ -143,7 +170,8 @@
     const firebaseConfig = {
       apiKey: "AIzaSyDdQctV5kYz-6J1E3eyoIFQS5LMJfofZfo",
       authDomain: "themorningrunclubwebsite.firebaseapp.com",
-      databaseURL: "https://themorningrunclubwebsite-default-rtdb.firebaseio.com",
+      databaseURL:
+        "https://themorningrunclubwebsite-default-rtdb.firebaseio.com",
       projectId: "themorningrunclubwebsite",
       storageBucket: "themorningrunclubwebsite.firebasestorage.app",
       messagingSenderId: "176502578161",
@@ -155,27 +183,42 @@
     const db = firebase.database();
 
     function parseDistance(distanceText) {
-      if (!distanceText) return null;
+      if (!distanceText) {
+        return null;
+      }
 
       const match = String(distanceText).match(/[\d.]+/);
-      if (!match) return null;
+
+      if (!match) {
+        return null;
+      }
 
       const distance = Number(match[0]);
+
       return Number.isFinite(distance) ? distance : null;
     }
 
     function parseRunners(runnersText) {
-      if (!runnersText) return null;
+      if (!runnersText) {
+        return null;
+      }
 
       const match = String(runnersText).match(/\d+/);
-      if (!match) return null;
+
+      if (!match) {
+        return null;
+      }
 
       const runners = Number(match[0]);
+
       return Number.isFinite(runners) ? runners : null;
     }
 
     function formatMiles(value) {
-      if (!Number.isFinite(value)) return "0";
+      if (!Number.isFinite(value)) {
+        return "0";
+      }
+
       return value.toFixed(1).replace(".0", "");
     }
 
@@ -202,73 +245,115 @@
         let runnerAttendance = 0;
         let runsWithMileageData = 0;
 
-        const recentRunRows = mondayRuns.slice(0, 6).map(post => {
+        // Calculate statistics using every documented Monday run.
+        mondayRuns.forEach(post => {
           const distance = parseDistance(post.distance);
           const runners = parseRunners(post.runners);
-          const hasMileageData = distance !== null && runners !== null;
+          const hasMileageData =
+            distance !== null && runners !== null;
 
           if (hasMileageData) {
             officialMiles += distance * runners;
             runnerAttendance += runners;
             runsWithMileageData += 1;
           }
+        });
 
-          const date = post.date ? new Date(post.date).toLocaleDateString() : "Date not recorded";
-          const displayedDistance = post.distance || "Not recorded";
-          const displayedRunners = post.runners || "Not recorded";
-          const displayedVerse = post.verse || "Not recorded";
+        // Display only the six newest Monday runs.
+        const recentRunRows = mondayRuns.slice(0, 6).map(post => {
+          const date = post.date
+            ? new Date(post.date).toLocaleDateString()
+            : "Date not recorded";
+
+          const displayedDistance =
+            post.distance || "Not recorded";
+
+          const displayedRunners =
+            post.runners || "Not recorded";
+
+          const displayedVerse =
+            post.verse || "Not recorded";
 
           return `
             <div class="recent-run-card">
               <h3>${escapeHTML(date)}</h3>
-              <p><strong>Distance:</strong> ${escapeHTML(displayedDistance)}</p>
-              <p><strong>Runners:</strong> ${escapeHTML(displayedRunners)}</p>
-              <p><strong>Verse:</strong> ${escapeHTML(displayedVerse)}</p>
+              <p>
+                <strong>Distance:</strong>
+                ${escapeHTML(displayedDistance)}
+              </p>
+              <p>
+                <strong>Runners:</strong>
+                ${escapeHTML(displayedRunners)}
+              </p>
+              <p>
+                <strong>Verse:</strong>
+                ${escapeHTML(displayedVerse)}
+              </p>
             </div>
           `;
         });
 
-        document.getElementById("officialRuns").textContent = mondayRuns.length;
-        document.getElementById("officialMiles").textContent = formatMiles(officialMiles);
-        document.getElementById("runnerAttendance").textContent = runnerAttendance;
+        document.getElementById("officialRuns").textContent =
+          mondayRuns.length;
+
+        document.getElementById("officialMiles").textContent =
+          formatMiles(officialMiles);
+
+        document.getElementById("runnerAttendance").textContent =
+          runnerAttendance;
 
         if (mondayRuns.length === 0) {
-          recentRunsContainer.innerHTML = "<p>No Monday runs have been documented yet.</p>";
+          recentRunsContainer.innerHTML =
+            "<p>No Monday runs have been documented yet.</p>";
         } else {
-          recentRunsContainer.innerHTML = recentRunRows.join("");
+          recentRunsContainer.innerHTML =
+            recentRunRows.join("");
         }
 
         if (runsWithMileageData < mondayRuns.length) {
           recentRunsContainer.innerHTML += `
             <p class="tracker-note">
-              Some documented runs are missing distance or runner data, so they are listed here but not counted toward official mileage.
+              Some documented runs are missing distance or runner data, so they
+              are not counted toward official mileage.
             </p>
           `;
         }
       } catch (error) {
         console.error(error);
-        recentRunsContainer.innerHTML = "<p>Could not load official run data. Check the console.</p>";
+
+        recentRunsContainer.innerHTML =
+          "<p>Could not load official run data. Check the console.</p>";
       }
 
       try {
-        const totalMemberMilesElement = document.getElementById("totalMemberMiles");
+        const totalMemberMilesElement =
+          document.getElementById("totalMemberMiles");
 
         if (totalMemberMilesElement) {
-          const clubMileageSnapshot = await db.ref("clubMileage").once("value");
-          const clubMileage = clubMileageSnapshot.val();
+          const clubMileageSnapshot =
+            await db.ref("clubMileage").once("value");
 
-          const stravaMemberMiles = Number(clubMileage?.totalMemberMiles) || 0;
-          const totalClubMiles = officialMiles + stravaMemberMiles;
+          const clubMileage =
+            clubMileageSnapshot.val();
 
-          totalMemberMilesElement.textContent = formatMiles(totalClubMiles);
+          const stravaMemberMiles =
+            Number(clubMileage?.totalMemberMiles) || 0;
+
+          const totalClubMiles =
+            officialMiles + stravaMemberMiles;
+
+          totalMemberMilesElement.textContent =
+            formatMiles(totalClubMiles);
         }
       } catch (error) {
         console.error(error);
 
-        const totalMemberMilesElement = document.getElementById("totalMemberMiles");
+        const totalMemberMilesElement =
+          document.getElementById("totalMemberMiles");
 
         if (totalMemberMilesElement) {
-          totalMemberMilesElement.textContent = formatMiles(officialMiles);
+          totalMemberMilesElement.textContent =
+            formatMiles(officialMiles);
         }
       }
     }
