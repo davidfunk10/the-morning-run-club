@@ -13,12 +13,7 @@
     <header>
       <h1>Mileage Tracker</h1>
       <p>Tracking the miles our club runs.</p>
-<<<<<<< HEAD
       <nav aria-label="Main navigation">
-=======
-
-      <nav>
->>>>>>> 5cbd6af92a854741e3ba6051341882785bad1149
         <a href="index.html">Home</a> |
         <a href="mission.html">Our Mission</a> |
         <a href="blog.html">Blog</a> |
@@ -103,13 +98,8 @@
         </a>
 
         <p class="tracker-note">
-<<<<<<< HEAD
           Connected runners’ public Strava running activities can be added to the club mileage total during syncs.
           Your first name and counted mileage will appear on the public leaderboard.
-=======
-          Connected runners’ public Strava running activities can be added to
-          the Strava member mileage total during syncs.
->>>>>>> 5cbd6af92a854741e3ba6051341882785bad1149
         </p>
       </section>
 
@@ -281,49 +271,21 @@
         let runnerAttendance = 0;
         let runsWithMileageData = 0;
 
-<<<<<<< HEAD
         mondayRuns.forEach(post => {
           const distance = parseDistance(post.distance);
           const runners = parseRunners(post.runners);
           if (distance !== null && runners !== null) {
-=======
-        // Calculate statistics using every documented Monday run.
-        mondayRuns.forEach(post => {
-          const distance = parseDistance(post.distance);
-          const runners = parseRunners(post.runners);
-          const hasMileageData =
-            distance !== null && runners !== null;
-
-          if (hasMileageData) {
->>>>>>> 5cbd6af92a854741e3ba6051341882785bad1149
             officialMiles += distance * runners;
             runnerAttendance += runners;
             runsWithMileageData += 1;
           }
         });
 
-<<<<<<< HEAD
         const recentRunRows = mondayRuns.slice(0, 6).map(post => {
           const date = post.date ? new Date(post.date).toLocaleDateString() : "Date not recorded";
           const displayedDistance = post.distance || "Not recorded";
           const displayedRunners = post.runners || "Not recorded";
           const displayedVerse = post.verse || "Not recorded";
-=======
-        // Display only the six newest Monday runs.
-        const recentRunRows = mondayRuns.slice(0, 6).map(post => {
-          const date = post.date
-            ? new Date(post.date).toLocaleDateString()
-            : "Date not recorded";
-
-          const displayedDistance =
-            post.distance || "Not recorded";
-
-          const displayedRunners =
-            post.runners || "Not recorded";
-
-          const displayedVerse =
-            post.verse || "Not recorded";
->>>>>>> 5cbd6af92a854741e3ba6051341882785bad1149
 
           return `
             <div class="recent-run-card">
@@ -344,20 +306,9 @@
           `;
         });
 
-<<<<<<< HEAD
         document.getElementById("officialRuns").textContent = runsWithMileageData;
         document.getElementById("officialMiles").textContent = formatMiles(officialMiles);
         document.getElementById("runnerAttendance").textContent = runnerAttendance;
-=======
-        document.getElementById("officialRuns").textContent =
-          mondayRuns.length;
-
-        document.getElementById("officialMiles").textContent =
-          formatMiles(officialMiles);
-
-        document.getElementById("runnerAttendance").textContent =
-          runnerAttendance;
->>>>>>> 5cbd6af92a854741e3ba6051341882785bad1149
 
         if (mondayRuns.length === 0) {
           recentRunsContainer.innerHTML =
@@ -382,7 +333,6 @@
           "<p>Could not load official run data. Check the console.</p>";
       }
 
-<<<<<<< HEAD
     }
 
     const leaderboardTimeZone = "America/New_York";
@@ -422,38 +372,6 @@
       if (!board || !/^\d{4}-\d{2}$/.test(board.month || "")) {
         status.textContent = "The leaderboard will appear after the next Strava sync.";
         return;
-=======
-      try {
-        const totalMemberMilesElement =
-          document.getElementById("totalMemberMiles");
-
-        if (totalMemberMilesElement) {
-          const clubMileageSnapshot =
-            await db.ref("clubMileage").once("value");
-
-          const clubMileage =
-            clubMileageSnapshot.val();
-
-          const stravaMemberMiles =
-            Number(clubMileage?.totalMemberMiles) || 0;
-
-          const totalClubMiles =
-            officialMiles + stravaMemberMiles;
-
-          totalMemberMilesElement.textContent =
-            formatMiles(totalClubMiles);
-        }
-      } catch (error) {
-        console.error(error);
-
-        const totalMemberMilesElement =
-          document.getElementById("totalMemberMiles");
-
-        if (totalMemberMilesElement) {
-          totalMemberMilesElement.textContent =
-            formatMiles(officialMiles);
-        }
->>>>>>> 5cbd6af92a854741e3ba6051341882785bad1149
       }
       const isCurrentMonth = board.month === getLeaderboardMonth(now);
       const safeMiles = value => {
