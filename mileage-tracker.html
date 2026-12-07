@@ -125,22 +125,19 @@
 
       <section class="tracker-section" aria-labelledby="leaderboardHeading">
         <h2 id="leaderboardHeading">Connected Runners Leaderboard</h2>
-        <p id="leaderboardMonth"></p>
         <p class="tracker-note">
-          Ranked by eligible club miles this month. Monthly rankings reset on the first
-          day of each month using Greenville time (Eastern Time). All-time club miles
-          stay on your record. Only synced, counted runs are included.
+          Ranked by all-time eligible Strava miles contributed to the club.
+          Only synced, counted runs are included.
         </p>
         <p id="leaderboardStatus" role="status" aria-live="polite">Loading connected runners...</p>
         <div class="leaderboard-scroll" id="leaderboardTableWrap" hidden>
           <table class="runner-leaderboard">
-            <caption id="leaderboardCaption">Connected runners and their counted Strava mileage</caption>
+            <caption id="leaderboardCaption">Connected runners ranked by all-time club mileage</caption>
             <thead>
               <tr>
                 <th scope="col">Rank</th>
                 <th scope="col">Runner</th>
-                <th scope="col">This month (mi)</th>
-                <th scope="col">All-time club (mi)</th>
+                <th scope="col">Club miles (mi)</th>
               </tr>
             </thead>
             <tbody id="leaderboardRows"></tbody>
@@ -173,11 +170,7 @@
 
           <span class="footer-divider">•</span>
 
-          <a
-            href="https://www.instagram.com/the.morning.run.club/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href="https://www.instagram.com/the.morning.run.club/" target="_blank" rel="noopener noreferrer">
             @the.morning.run.club
           </a>
         </div>
@@ -338,24 +331,10 @@
     const leaderboardTimeZone = "America/New_York";
     let latestClubMileage = null;
 
-    function getLeaderboardMonth(date = new Date()) {
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: leaderboardTimeZone, year: "numeric", month: "2-digit"
-      }).formatToParts(date);
-      return `${parts.find(part => part.type === "year").value}-${parts.find(part => part.type === "month").value}`;
-    }
-
     function renderLeaderboard(clubMileage) {
       const status = document.getElementById("leaderboardStatus");
       const table = document.getElementById("leaderboardTableWrap");
       const rows = document.getElementById("leaderboardRows");
-      const now = new Date();
-      const monthLabel = new Intl.DateTimeFormat("en-US", {
-        timeZone: leaderboardTimeZone, month: "long", year: "numeric"
-      }).format(now);
-      document.getElementById("leaderboardMonth").textContent = monthLabel;
-      document.getElementById("leaderboardCaption").textContent =
-        `Connected runners: ${monthLabel} miles and all-time club miles`;
       rows.innerHTML = "";
       table.hidden = true;
       status.hidden = false;
@@ -369,11 +348,10 @@
           : "Last sync: not available yet.";
 
       const board = clubMileage?.leaderboard;
-      if (!board || !/^\d{4}-\d{2}$/.test(board.month || "")) {
+      if (!board || typeof board !== "object") {
         status.textContent = "The leaderboard will appear after the next Strava sync.";
         return;
       }
-      const isCurrentMonth = board.month === getLeaderboardMonth(now);
       const safeMiles = value => {
         const number = Number(value);
         return Number.isFinite(number) && number >= 0 ? Math.round(number * 100) / 100 : 0;
@@ -383,10 +361,9 @@
         .map(runner => ({
           // Enforce first names here as well as in the sync summary.
           firstName: String(runner.firstName || "Runner").trim().split(/\s+/)[0] || "Runner",
-          monthlyMiles: isCurrentMonth ? safeMiles(runner.monthlyMiles) : 0,
           allTimeMiles: safeMiles(runner.allTimeMiles)
         }))
-        .sort((a, b) => b.monthlyMiles - a.monthlyMiles || a.firstName.localeCompare(b.firstName));
+        .sort((a, b) => b.allTimeMiles - a.allTimeMiles || a.firstName.localeCompare(b.firstName));
 
       if (!runners.length) {
         status.textContent = "No connected runners yet. Connect Strava above to join the next sync.";
@@ -395,20 +372,18 @@
       let rank = 0;
       let previousMiles = null;
       rows.innerHTML = runners.map((runner, index) => {
-        if (runner.monthlyMiles !== previousMiles) rank = index + 1;
-        previousMiles = runner.monthlyMiles;
-        const displayedRank = runner.monthlyMiles > 0 ? rank : "—";
+        if (runner.allTimeMiles !== previousMiles) rank = index + 1;
+        previousMiles = runner.allTimeMiles;
+        const displayedRank = runner.allTimeMiles > 0 ? rank : "—";
         return `<tr>
           <td>${displayedRank}</td>
           <th scope="row">${escapeHTML(runner.firstName)}</th>
-          <td>${runner.monthlyMiles.toFixed(2)}</td>
           <td>${runner.allTimeMiles.toFixed(2)}</td>
         </tr>`;
       }).join("");
       table.hidden = false;
-      status.hidden = isCurrentMonth;
-      status.textContent = isCurrentMonth ? "" :
-        "A new month has started. Monthly miles will update after the next sync; all-time totals are preserved.";
+      status.hidden = true;
+      status.textContent = "";
     }
 
     function loadMemberMileage() {
@@ -429,10 +404,6 @@
         status.textContent = "Could not load the leaderboard. Please try again later.";
         document.getElementById("leaderboardLastSynced").textContent = "Last sync: unavailable.";
       });
-      // Reset the displayed month even if this page stays open across midnight.
-      setInterval(() => {
-        if (latestClubMileage) renderLeaderboard(latestClubMileage);
-      }, 60000);
     }
 
     loadMileageStats();
