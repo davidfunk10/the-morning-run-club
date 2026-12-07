@@ -882,3 +882,178 @@ footer {
 .tracker-rules li {
   margin-bottom: 0.4rem;
 }
+
+
+ .race-page {
+   color: #193348;
+ }
+
+ .race-hero {
+   max-width: 1050px;
+   margin: 2rem auto;
+   padding: 2rem;
+   display: grid;
+   grid-template-columns: 1.2fr 1fr;
+   gap: 2.5rem;
+   align-items: center;
+   text-align: left;
+ }
+
+ .race-eyebrow {
+   color: #0a3d62;
+   text-transform: uppercase;
+   font-weight: bold;
+   letter-spacing: 0.08em;
+   font-size: 0.9rem;
+ }
+
+ .race-hero h2 {
+   font-size: clamp(2rem, 5vw, 3rem);
+   line-height: 1.15;
+   margin: 0.75rem 0 1.25rem;
+ }
+
+ .race-page p {
+   line-height: 1.7;
+ }
+
+ .race-goal-card {
+   background: white;
+   padding: 2rem;
+   border-radius: 16px;
+   border-top: 6px solid #0a3d62;
+   box-shadow: 0 6px 24px rgba(10, 61, 98, 0.08);
+ }
+
+ .race-goal-label {
+   margin: 0;
+   font-weight: bold;
+ }
+
+ .race-goal {
+   font-size: clamp(3rem, 8vw, 4.5rem);
+   font-weight: bold;
+   color: #0a3d62;
+   margin: 0.5rem 0;
+ }
+
+ .race-status {
+   background: #eef4f8;
+   padding: 0.9rem;
+   border-radius: 8px;
+   font-weight: bold;
+ }
+
+ .race-note {
+   color: #526373;
+   font-size: 0.9rem;
+ }
+
+ .race-section {
+   max-width: 900px;
+   margin: 0 auto 1.5rem;
+   padding: 1.5rem 2rem;
+   text-align: left;
+ }
+
+ .race-section h2 {
+   color: #0a3d62;
+ }
+
+ .race-details {
+   background: white;
+   border-radius: 14px;
+ }
+
+ .race-page a {
+   color: #0a3d62;
+   text-underline-offset: 0.2em;
+ }
+
+ nav a[aria-current="page"] {
+   color: white;
+   text-decoration: underline;
+ }
+
+ @media (max-width: 700px) {
+   .race-hero {
+     grid-template-columns: 1fr;
+     padding: 1.25rem;
+     gap: 1.5rem;
+   }
+
+   .race-goal-card {
+     padding: 1.5rem;
+   }
+
+   .race-section {
+     margin: 1rem;
+     padding: 1.25rem;
+   }
+ }
+
+.leaderboard-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  border: 1px solid #dce5ec;
+  border-radius: 10px;
+}
+
+.runner-leaderboard {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  font-size: 1rem;
+}
+
+.runner-leaderboard caption {
+  padding: 1rem;
+  color: #334155;
+  text-align: left;
+  font-weight: 600;
+}
+
+.runner-leaderboard th,
+.runner-leaderboard td {
+  padding: 0.85rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #e5eaf0;
+}
+
+.runner-leaderboard thead th {
+  background: #0a3d62;
+  color: white;
+}
+
+.runner-leaderboard td:nth-child(n+3),
+.runner-leaderboard thead th:nth-child(n+3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.runner-leaderboard tbody tr:nth-child(even) {
+  background: #f3f7fa;
+}
+
+.runner-leaderboard tbody tr:last-child>* {
+  border-bottom: 0;
+}
+
+#leaderboardMonth {
+  font-weight: 700;
+  color: #0a3d62;
+}
+
+#leaderboardTableWrap[hidden],
+#leaderboardStatus[hidden] {
+  display: none;
+}
+
+@media (max-width: 600px) {
+
+  .runner-leaderboard th,
+  .runner-leaderboard td {
+    padding: 0.7rem 0.5rem;
+  }
+}

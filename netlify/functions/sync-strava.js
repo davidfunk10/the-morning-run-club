@@ -31,6 +31,52 @@ function isRunningActivity(activity) {
     );
 }
 
+// Only these summary fields are published. Account tokens and activity
+// details stay in the private Strava collections.
+function buildLeaderboard(users, activities, now = new Date()) {
+    const timeZone = "America/New_York";
+    const monthFormatter = new Intl.DateTimeFormat("en-US", {
+        timeZone, year: "numeric", month: "2-digit"
+    });
+    function monthKey(date) {
+        const parts = monthFormatter.formatToParts(date);
+        return `${parts.find(part => part.type === "year").value}-${parts.find(part => part.type === "month").value}`;
+    }
+    const month = monthKey(now);
+    const runnersById = new Map(Object.entries(users || {}).map(([id, user]) => {
+        const name = typeof user.athleteName === "string" ? user.athleteName.trim() : "";
+        return [id, {
+            firstName: name && name !== "Unnamed Athlete" ? name.split(/\s+/)[0] : "Runner",
+            monthlyCents: 0,
+            allTimeCents: 0
+        }];
+    }));
+
+    for (const activity of Object.values(activities || {})) {
+        if (!activity || !activity.counted) continue;
+        const runner = runnersById.get(String(activity.athleteId));
+        const miles = Number(activity.distanceMiles);
+        if (!runner || !Number.isFinite(miles) || miles <= 0) continue;
+        const cents = Math.round(miles * 100);
+        runner.allTimeCents += cents;
+        // Use the activity's actual start, not the day it was imported.
+        const start = activity.startDate ? new Date(activity.startDate) : null;
+        if (start && Number.isFinite(start.getTime()) && start <= now && monthKey(start) === month) {
+            runner.monthlyCents += cents;
+        }
+    }
+
+    return {
+        month,
+        timeZone,
+        runners: Array.from(runnersById.values(), runner => ({
+            firstName: runner.firstName,
+            monthlyMiles: runner.monthlyCents / 100,
+            allTimeMiles: runner.allTimeCents / 100
+        }))
+    };
+}
+
 async function refreshAccessToken(user) {
     const clientId = process.env.STRAVA_CLIENT_ID;
     const clientSecret = process.env.STRAVA_CLIENT_SECRET;
@@ -105,9 +151,11 @@ exports.handler = async function (event) {
         const users = usersSnapshot.val();
 
         if (!users) {
+            const syncedAt = new Date();
             await db.ref("clubMileage").update({
                 totalMemberMiles: 0,
-                lastSyncedAt: new Date().toISOString()
+                lastSyncedAt: syncedAt.toISOString(),
+                leaderboard: buildLeaderboard({}, {}, syncedAt)
             });
 
             return {
@@ -223,9 +271,11 @@ exports.handler = async function (event) {
             return total + miles;
         }, 0);
 
+        const syncedAt = new Date();
         await db.ref("clubMileage").update({
             totalMemberMiles: Number(totalMemberMiles.toFixed(2)),
-            lastSyncedAt: new Date().toISOString()
+            lastSyncedAt: syncedAt.toISOString(),
+            leaderboard: buildLeaderboard(users, allActivities, syncedAt)
         });
 
         return {
